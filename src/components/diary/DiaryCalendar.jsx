@@ -1,141 +1,195 @@
 import { useMemo } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { buildMonthCalendar } from "../../utils/calendarUtils";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function DiaryCalendar({
   selectedDate,
   onSelectDate,
-  month = 6, // 6 for June, 7 for July 2026
+  month = 7, // default to July 2026 where most internship dates are
   onMonthChange,
   diaryByDate,
+  compact = false, // if true, render smaller for sidebar
 }) {
-  // June 2026: 30 days, starts Monday June 1
-  // July 2026: 31 days, starts Wednesday July 1
-  const daysInMonth = month === 6 ? 30 : 31;
-  const startDayOfWeek = month === 6 ? 1 : 3; // 1 = Mon, 3 = Wed
+  const { isDark } = useTheme();
+  const year = 2026;
+  const days = useMemo(() => buildMonthCalendar(year, month), [year, month]);
+  const monthName = month === 6 ? "June 2026" : "July 2026";
 
-  const daysArray = useMemo(() => {
-    const days = [];
-    // Padding before 1st of month (Monday index 1..7 -> pad 0..(startDayOfWeek-1))
-    const padding = (startDayOfWeek - 1 + 7) % 7;
-    for (let i = 0; i < padding; i++) {
-      days.push(null);
-    }
-    for (let d = 1; d <= daysInMonth; d++) {
-      days.push(d);
-    }
-    return days;
-  }, [month, daysInMonth, startDayOfWeek]);
-
-  const monthLabel = month === 6 ? "June 2026" : "July 2026";
+  const selectedEntry = selectedDate ? diaryByDate?.get(selectedDate) : null;
 
   return (
-    <div className="rounded-2xl border p-5 bg-white border-zinc-200 text-zinc-900 dark:bg-[#111815] dark:border-[#27332C] dark:text-zinc-100 shadow-xs">
-      {/* Calendar Header */}
-      <div className="flex items-center justify-between mb-4">
-        <button
-          type="button"
-          disabled={month === 6}
-          onClick={() => onMonthChange(6)}
-          className={`p-1.5 rounded-lg border transition-all ${
-            month === 6
-              ? "opacity-30 cursor-not-allowed border-transparent"
-              : "border-zinc-200 hover:bg-zinc-100 dark:border-[#27332C] dark:hover:bg-[#1a2420]"
-          }`}
-          aria-label="Previous month"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
+    <div
+      className={`rounded-2xl border transition-all duration-200 ${
+        isDark
+          ? "bg-[#141C17] border-[#27332C] text-[#ECF4ED]"
+          : "bg-white border-zinc-200 text-[#17251D] shadow-xs"
+      } ${compact ? "p-3 sm:p-4" : "p-5 sm:p-6"}`}
+    >
+      {/* Calendar Top Bar */}
+      <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-100 dark:border-[#27332C]">
+        <div className="flex items-center gap-2">
+          <CalendarIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <div>
+            <h3 className="font-bold text-sm sm:text-base tracking-tight leading-none">
+              {monthName}
+            </h3>
+            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              31-day journey {selectedDate ? `· Day ${diaryByDate?.get(selectedDate)?.dayNum || ""}` : ""}
+            </span>
+          </div>
+        </div>
 
-        <span className="font-bold text-sm tracking-tight">{monthLabel}</span>
-
-        <button
-          type="button"
-          disabled={month === 7}
-          onClick={() => onMonthChange(7)}
-          className={`p-1.5 rounded-lg border transition-all ${
-            month === 7
-              ? "opacity-30 cursor-not-allowed border-transparent"
-              : "border-zinc-200 hover:bg-zinc-100 dark:border-[#27332C] dark:hover:bg-[#1a2420]"
-          }`}
-          aria-label="Next month"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={month === 6}
+            onClick={() => onMonthChange && onMonthChange(6)}
+            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+              month === 6
+                ? "opacity-20 cursor-not-allowed border-transparent"
+                : isDark
+                ? "border-[#27332C] hover:bg-[#1B2920] text-zinc-300"
+                : "border-zinc-200 hover:bg-zinc-100 text-zinc-700"
+            }`}
+            title="June 2026"
+            aria-label="Previous Month (June 2026)"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            disabled={month === 7}
+            onClick={() => onMonthChange && onMonthChange(7)}
+            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+              month === 7
+                ? "opacity-20 cursor-not-allowed border-transparent"
+                : isDark
+                ? "border-[#27332C] hover:bg-[#1B2920] text-zinc-300"
+                : "border-zinc-200 hover:bg-zinc-100 text-zinc-700"
+            }`}
+            title="July 2026"
+            aria-label="Next Month (July 2026)"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Weekday headers */}
-      <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2">
-        <span>Mo</span>
-        <span>Tu</span>
-        <span>We</span>
-        <span>Th</span>
-        <span>Fr</span>
-        <span>Sa</span>
-        <span>Su</span>
+      {/* Weekday Columns (Mon-first) */}
+      <div className="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2">
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+        <span>Sun</span>
       </div>
 
-      {/* Days grid */}
-      <div className="grid grid-cols-7 gap-1.5">
-        {daysArray.map((day, idx) => {
-          if (day === null) {
-            return <div key={`empty-${idx}`} className="h-9" />;
+      {/* Day Cells Grid */}
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+        {days.map((item, idx) => {
+          if (!item) {
+            return <div key={`blank-${idx}`} className={compact ? "h-8" : "h-9 sm:h-11"} />;
           }
 
-          const dateStr = `2026-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-          const isInternshipDay = dateStr >= "2026-06-25" && dateStr <= "2026-07-25";
-          const isSelected = selectedDate === dateStr;
-          const entry = diaryByDate.get(dateStr);
+          const { dayNumber, isoDate, isInternship } = item;
+          const isSelected = selectedDate === isoDate;
+          const entry = diaryByDate?.get(isoDate);
 
-          if (!isInternshipDay) {
+          if (!isInternship) {
             return (
               <div
-                key={dateStr}
-                className="h-9 rounded-xl flex items-center justify-center text-xs text-zinc-300 dark:text-zinc-700 cursor-not-allowed select-none"
+                key={isoDate}
+                className={`rounded-xl flex items-center justify-center text-xs font-normal text-zinc-300 dark:text-zinc-700 select-none ${
+                  compact ? "h-8 text-[11px]" : "h-9 sm:h-11 text-xs"
+                }`}
               >
-                {day}
+                {dayNumber}
               </div>
             );
           }
 
           return (
             <button
-              key={dateStr}
+              key={isoDate}
               type="button"
-              onClick={() => onSelectDate && onSelectDate(dateStr)}
-              className={`h-9 rounded-xl text-xs font-semibold flex items-center justify-center transition-all cursor-pointer relative ${
+              onClick={() => onSelectDate && onSelectDate(isoDate)}
+              className={`rounded-xl font-bold flex flex-col items-center justify-center transition-all cursor-pointer relative ${
+                compact ? "h-8 text-[11px]" : "h-9 sm:h-11 text-xs sm:text-sm"
+              } ${
                 isSelected
-                  ? "bg-emerald-800 text-white dark:bg-emerald-500 dark:text-zinc-950 shadow-sm"
-                  : "bg-zinc-100 text-zinc-800 hover:bg-emerald-100 hover:text-emerald-900 dark:bg-[#1a2420] dark:text-zinc-200 dark:hover:bg-emerald-950/80 dark:hover:text-emerald-300"
+                  ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950 shadow-sm ring-2 ring-emerald-500/50"
+                  : isDark
+                  ? "bg-[#1B2920] text-zinc-200 hover:bg-emerald-950 hover:text-emerald-300"
+                  : "bg-[#EDF3EE] text-[#17251D] hover:bg-emerald-100 hover:text-emerald-900"
               }`}
+              title={`${isoDate} - Day ${entry?.dayNum}: ${entry?.title || ""}`}
             >
-              {day}
-              {entry?.isFeatured && (
-                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-amber-400" />
+              <span>{dayNumber}</span>
+              {entry?.isFeatured && !isSelected && (
+                <span className="w-1 h-1 rounded-full bg-amber-400 mt-0.5" />
               )}
             </button>
           );
         })}
       </div>
 
-      {/* Selected day summary preview */}
-      {selectedDate && diaryByDate.get(selectedDate) && (
-        <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-[#27332C]">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-1">
-            {selectedDate} · Day {diaryByDate.get(selectedDate).dayNum}
-          </span>
-          <h4 className="text-xs font-bold line-clamp-1">
-            {diaryByDate.get(selectedDate).title}
+      {/* Legend */}
+      <div className="flex items-center justify-center gap-4 text-[10px] text-zinc-400 dark:text-zinc-500 mt-3 pt-3 border-t border-zinc-100 dark:border-[#27332C]">
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span>Selected</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-700/60 dark:bg-emerald-400/40" />
+          <span>Active Entry</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          <span>Featured</span>
+        </div>
+      </div>
+
+      {/* Embedded Selected Day Preview (if not compact) */}
+      {!compact && selectedEntry && (
+        <div
+          className={`mt-4 p-4 rounded-xl border transition-all ${
+            isDark
+              ? "bg-[#0B100D] border-[#27332C]"
+              : "bg-[#F8F9F6] border-zinc-200"
+          }`}
+        >
+          <div className="flex items-center justify-between text-[11px] font-mono text-emerald-600 dark:text-emerald-400 mb-1">
+            <span>
+              FRIDAY · {selectedEntry.id} · DAY {selectedEntry.dayNum}
+            </span>
+            <span className="uppercase px-1.5 py-0.5 rounded text-[10px] bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-semibold">
+              {selectedEntry.category}
+            </span>
+          </div>
+
+          <h4 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1 mb-1">
+            {selectedEntry.title}
           </h4>
-          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1">
-            {diaryByDate.get(selectedDate).summary}
+
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+            {selectedEntry.summary}
           </p>
-          <Link
-            to={`/diary/${selectedDate}`}
-            className="inline-block mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
-          >
-            Open Entry &rarr;
-          </Link>
+
+          <div className="mt-3 pt-2 border-t border-zinc-200 dark:border-[#1B2920] flex items-center justify-between">
+            <span className="text-[11px] text-zinc-400 font-medium">
+              {selectedEntry.tags.slice(0, 3).map((t) => `#${t}`).join(" ")}
+            </span>
+            <Link
+              to={`/diary/${selectedEntry.id}`}
+              className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+            >
+              Read full entry <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
       )}
     </div>
