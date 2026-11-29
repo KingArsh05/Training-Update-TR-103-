@@ -4,7 +4,7 @@ export default function ContributionsPage() {
   const portals = [
     {
       name: "Agent Login Portal",
-      tagline: "Dedicated authentication gateway for hotel guest agents",
+      tagline: "Primary Contribution · Dedicated authentication & operations gateway",
       description:
         "Engineered the front-facing agent interface with lightweight session caching, custom pin pad interactions, real-time agent presence toggles, and responsive hotel branding themes.",
       features: [
@@ -14,10 +14,12 @@ export default function ContributionsPage() {
         "Zero-latency UI feedback with defensive error boundary fallbacks",
       ],
       stack: ["React 18", "Tailwind CSS", "Vite", "RESTful APIs", "JWT"],
+      screenshot: "/assets/Agent-Login/dashboard.png",
+      screenshotAlt: "StayChat Agent Login Portal Dashboard",
     },
     {
       name: "Main Management Portal",
-      tagline: "Central enterprise operations hub for hotel administrators & managers",
+      tagline: "Supporting Contribution · Central enterprise operations hub",
       description:
         "Contributed to the multi-tenant hotel administration console: managing guest conversations, rates & inventory updates, role permissions, and audit trails.",
       features: [
@@ -27,6 +29,8 @@ export default function ContributionsPage() {
         "Audit trail logs visualization with timestamp and user attribution",
       ],
       stack: ["React 18", "Flask Blueprints", "MongoDB", "Docker", "Tailwind CSS"],
+      screenshot: "/assets/Main-Portal/chats.png",
+      screenshotAlt: "StayChat Main Portal Live Guest Conversations",
     },
   ];
 
@@ -78,7 +82,7 @@ export default function ContributionsPage() {
         </p>
       </div>
 
-      {/* 2 Product Portals */}
+      {/* 2 Product Portals with Verified Screenshots */}
       <section className="space-y-6">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-(color:--accent)">
@@ -93,7 +97,7 @@ export default function ContributionsPage() {
           {portals.map((portal) => (
             <div
               key={portal.name}
-              className="p-6 sm:p-8 rounded-3xl border border-(--border) bg-(--surface) flex flex-col justify-between space-y-6"
+              className="p-6 sm:p-8 rounded-3xl border border-(--border) bg-(--surface) flex flex-col justify-between space-y-6 shadow-sm"
             >
               <div className="space-y-4">
                 <div className="w-10 h-10 rounded-xl bg-(--surface-secondary) text-(color:--accent) border border-(--border) flex items-center justify-center font-bold">
@@ -107,6 +111,16 @@ export default function ContributionsPage() {
                   <p className="text-xs sm:text-sm font-semibold text-(color:--accent) mt-0.5">
                     {portal.tagline}
                   </p>
+                </div>
+
+                {/* Portal Interface Screenshot Preview */}
+                <div className="rounded-2xl border border-(--border) overflow-hidden bg-(--surface-secondary) shadow-xs group">
+                  <img
+                    src={portal.screenshot}
+                    alt={portal.screenshotAlt}
+                    loading="lazy"
+                    className="w-full h-44 sm:h-52 object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
                 </div>
 
                 <p className="text-xs sm:text-sm text-(color:--secondary) leading-relaxed">
@@ -166,7 +180,7 @@ export default function ContributionsPage() {
           {rbacRoles.map((r) => (
             <div
               key={r.role}
-              className={`p-6 rounded-2xl border ${r.color} space-y-4`}
+              className={`p-6 rounded-2xl border ${r.color} space-y-4 shadow-xs`}
             >
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 shrink-0" />
@@ -198,7 +212,7 @@ export default function ContributionsPage() {
       </section>
 
       {/* System Engineering Highlights */}
-      <section className="p-6 sm:p-8 rounded-3xl border border-(--border) bg-(--surface) space-y-6">
+      <section className="p-6 sm:p-8 rounded-3xl border border-(--border) bg-(--surface) space-y-6 shadow-sm">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-(color:--accent)">
             Backend Infrastructure

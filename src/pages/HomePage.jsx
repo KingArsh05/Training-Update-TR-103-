@@ -4,6 +4,7 @@ import { techStack } from "../data/internship";
 import { getFeaturedEntries, diaryByDate } from "../data/diary";
 import DiaryCard from "../components/diary/DiaryCard";
 import DiaryCalendar from "../components/diary/DiaryCalendar";
+import BrandLogo from "../components/brand/BrandLogo";
 import { useState } from "react";
 
 export default function HomePage() {
@@ -13,59 +14,85 @@ export default function HomePage() {
 
   return (
     <div className="space-y-16 sm:space-y-24 py-8 sm:py-16">
-      {/* Hero Section */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 sm:space-y-8">
-        {/* Simplified metadata badge without academic code */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-(--border) bg-(--surface-secondary) text-[11px] font-semibold text-(color:--secondary) tracking-wider uppercase">
-          <span>SUMMER 2026 · SOFTWARE ENGINEERING INTERNSHIP</span>
-        </div>
-
-        {/* Hero headline with refined semantic accent */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-(color:--foreground) leading-none">
-          From Learning <br />
-          to <span className="text-(color:--accent)">Building.</span>
-        </h1>
-
-        {/* Hero description with legitimate internship context */}
-        <p className="text-base sm:text-xl text-(color:--secondary) leading-relaxed max-w-2xl mx-auto">
-          One month of full-stack engineering at StayChat AI — building enterprise guest communication portals, multi-tier RBAC security, and resilient web services.
-        </p>
-
-        {/* Action Buttons: Unified height and semantic styling */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <Link
-            to="/diary"
-            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center rounded-lg bg-(--accent) px-6 font-medium text-sm text-(color:--accent-foreground) transition-colors duration-200 hover:bg-(--accent-hover) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--focus) gap-2"
-          >
-            Explore the journal <ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link
-            to="/contributions"
-            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center rounded-lg border border-(--border) bg-(--surface) px-6 font-medium text-sm text-(color:--foreground) transition-colors duration-200 hover:bg-(--surface-hover) gap-2"
-          >
-            My contributions
-          </Link>
-        </div>
-
-        {/* 3 Metric counters */}
-        <div className="pt-8 border-t border-(--border) grid grid-cols-3 gap-4 max-w-md mx-auto text-left">
-          <div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-(color:--foreground)">
-              31
+      {/* Editorial Hero Section with Brand Logo composition */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Column: Metadata, Headline, Description, and CTAs */}
+          <div className="lg:col-span-7 space-y-6 text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-(--border) bg-(--surface-secondary) text-[11px] font-semibold text-(color:--secondary) tracking-wider uppercase">
+              <span className="w-2 h-2 rounded-full bg-(--accent)" />
+              <span>SUMMER 2026 · SOFTWARE ENGINEERING INTERNSHIP</span>
             </div>
-            <div className="text-xs text-(color:--muted)">Calendar days</div>
+
+            <h1 className="text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-(color:--foreground) leading-[1.08]">
+              From Learning <br />
+              to{" "}
+              <span className="bg-linear-to-r from-(--heading-gradient-start) to-(--heading-gradient-end) bg-clip-text text-transparent">
+                Building.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-(color:--secondary) leading-relaxed max-w-xl">
+              One month of full-stack engineering at StayChat AI — building enterprise guest communication portals, multi-tier RBAC security, and resilient web services.
+            </p>
+
+            {/* Premium CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <Link
+                to="/diary"
+                className="group inline-flex min-h-11 items-center justify-center rounded-lg bg-linear-to-r from-(--gradient-start) via-(--gradient-middle) to-(--gradient-end) px-6 font-semibold text-sm text-white transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] shadow-md hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--focus) motion-reduce:transform-none motion-reduce:transition-none gap-2"
+              >
+                <span>Explore the journal</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link
+                to="/contributions"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-(--border) bg-(--surface) px-6 font-medium text-sm text-(color:--foreground) transition-all duration-200 hover:bg-(--surface-hover) hover:border-(--border-strong) active:scale-[0.98]"
+              >
+                My contributions
+              </Link>
+            </div>
+
+            {/* 3 Verified Metric Counters */}
+            <div className="pt-8 border-t border-(--border) grid grid-cols-3 gap-6 max-w-md">
+              <div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-(color:--foreground)">
+                  31
+                </div>
+                <div className="text-xs text-(color:--muted) font-medium mt-0.5">Calendar dates</div>
+              </div>
+              <div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-(color:--foreground)">
+                  02
+                </div>
+                <div className="text-xs text-(color:--muted) font-medium mt-0.5">Product portals</div>
+              </div>
+              <div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-(color:--foreground)">
+                  03
+                </div>
+                <div className="text-xs text-(color:--muted) font-medium mt-0.5">RBAC levels</div>
+              </div>
+            </div>
           </div>
-          <div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-(color:--foreground)">
-              02
+
+          {/* Right Column: Official Metallic Emerald Logo with Subtle Atmospheric Glow */}
+          <div className="lg:col-span-5 flex items-center justify-center relative">
+            {/* Subtle atmospheric radial glow */}
+            <div
+              className="absolute -inset-4 sm:-inset-8 rounded-full bg-(--ambient-glow) blur-3xl pointer-events-none"
+              aria-hidden="true"
+            />
+            {/* Outer metallic ambient border frame */}
+            <div className="relative p-8 sm:p-12 rounded-3xl border border-(--border) bg-(--surface)/60 backdrop-blur-sm shadow-xl flex items-center justify-center group">
+              <div className="transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none">
+                <BrandLogo
+                  className="w-48 h-48 sm:w-60 sm:h-60 drop-shadow-[0_12px_32px_rgba(4,120,87,0.25)]"
+                  priority={true}
+                  alt="arsh.dev official emerald metallic identity"
+                />
+              </div>
             </div>
-            <div className="text-xs text-(color:--muted)">Product portals</div>
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-(color:--foreground)">
-              03
-            </div>
-            <div className="text-xs text-(color:--muted)">RBAC levels</div>
           </div>
         </div>
       </section>
@@ -109,7 +136,7 @@ export default function HomePage() {
               </p>
               <Link
                 to={`/diary/${selectedDate}`}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs bg-(--accent) text-(color:--accent-foreground) hover:bg-(--accent-hover) transition-colors"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs bg-linear-to-r from-(--gradient-start) via-(--gradient-middle) to-(--gradient-end) text-white hover:opacity-95 transition-opacity"
               >
                 Read Day {diaryByDate.get(selectedDate)?.dayNum} &rarr;
               </Link>
