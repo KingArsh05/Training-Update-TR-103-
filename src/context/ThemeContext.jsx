@@ -1,48 +1,99 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 
-const THEME_STORAGE_KEY = "tr103-diary-theme";
+const THEME_STORAGE_KEY = "arshdev-theme-preference";
 
-const ThemeContext = createContext();
+const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
+  // Theme preference: "light" | "dark" | "system"
+  const [preference, setPreference] = useState(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "dark" || saved === "light") {
+      if (saved === "light" || saved === "dark" || saved === "system") {
         return saved;
       }
     } catch {
-      // ignore
+      // LocalStorage access might fail in private/restricted environments
     }
-    return "dark"; // Default dark mode as requested by user aesthetic
+    return "system";
   });
 
-  const isDark = theme === "dark";
+  // Track system OS dark preference
+  const [systemIsDark, setSystemIsDark] = useState(() => {
+    if (typeof window !== "undefined" && window.matchMedia) {
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    return true; // Default fallback to dark
+  });
 
+  // Listen to OS system color scheme changes
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const handleChange = (e) => {
+      setSystemIsDark(e.matches);
+    };
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", handleChange);
+    } else {
+      mediaQuery.addListener(handleChange);
+    }
+
+    return () => {
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener("change", handleChange);
+      } else {
+        mediaQuery.removeListener(handleChange);
+      }
+    };
+  }, []);
+
+  // Compute resolved theme: "light" | "dark"
+  const resolvedTheme = preference === "system" ? (systemIsDark ? "dark" : "light") : preference;
+  const isDark = resolvedTheme === "dark";
+
+  // Persist preference and sync document attributes
   useEffect(() => {
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      localStorage.setItem(THEME_STORAGE_KEY, preference);
     } catch {
       // ignore
     }
 
+    const root = document.documentElement;
+    root.setAttribute("data-theme", resolvedTheme);
     if (isDark) {
-      document.documentElement.classList.add("dark");
+      root.classList.add("dark");
     } else {
-      document.documentElement.classList.remove("dark");
+      root.classList.remove("dark");
     }
-  }, [theme, isDark]);
+  }, [preference, resolvedTheme, isDark]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
+  const setTheme = useCallback((newPref) => {
+    if (newPref === "light" || newPref === "dark" || newPref === "system") {
+      setPreference(newPref);
+    }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setPreference((prev) => {
+      if (prev === "system") {
+        return systemIsDark ? "light" : "dark";
+      }
+      return prev === "dark" ? "light" : "dark";
+    });
+  }, [systemIsDark]);
 
   return (
     <ThemeContext.Provider
       value={{
-        theme,
-        setTheme,
+        theme: preference,
+        preference,
+        resolvedTheme,
         isDark,
+        setTheme,
         toggleTheme,
       }}
     >

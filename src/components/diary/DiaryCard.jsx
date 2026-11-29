@@ -1,89 +1,65 @@
 import { Link } from "react-router-dom";
 import { formatDiaryDate } from "../../utils/dateUtils";
-import { ArrowUpRight, Calendar, Tag } from "lucide-react";
-import { useTheme } from "../../context/ThemeContext";
+import { ArrowUpRight, Calendar } from "lucide-react";
 
 export default function DiaryCard({ entry }) {
-  const { isDark } = useTheme();
+  if (!entry) return null;
 
   return (
-    <article
-      className={`group rounded-2xl border p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between ${
-        isDark
-          ? "bg-[#141C17] border-[#27332C] text-[#ECF4ED]"
-          : "bg-white border-zinc-200 text-[#17251D] shadow-xs"
-      }`}
-    >
+    <article className="group relative rounded-2xl border border-(--border) bg-(--surface) p-5 sm:p-6 transition-all duration-200 hover:border-(--border-strong) hover:bg-(--surface-hover) flex flex-col justify-between">
       <div>
-        {/* Top metadata */}
-        <div className="flex items-center justify-between gap-2 mb-3">
+        {/* Top Badges */}
+        <div className="flex items-center justify-between text-xs mb-3">
           <div className="flex items-center gap-2">
-            <span
-              className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                isDark
-                  ? "bg-[#1B2920] border-[#27332C] text-emerald-400"
-                  : "bg-emerald-50 border-emerald-200 text-emerald-800"
-              }`}
-            >
-              DAY {String(entry.dayNum).padStart(2, "0")} / 31
+            <span className="font-mono text-[11px] font-semibold text-(color:--accent)">
+              Day {entry.dayNum}
             </span>
-            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              Week {entry.week}
+            <span className="text-(color:--muted)">·</span>
+            <span className="text-[11px] font-medium text-(color:--secondary) flex items-center gap-1">
+              <Calendar className="w-3 h-3 text-(color:--muted)" />
+              {formatDiaryDate(entry.date)}
             </span>
           </div>
 
-          <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500">
-            {entry.id}
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold tracking-wide uppercase bg-(--accent-surface) text-(color:--accent) border border-(--border)">
+            {entry.category}
           </span>
         </div>
 
         {/* Title */}
-        <h3 className="text-base sm:text-lg font-bold tracking-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 mb-2">
-          <Link to={`/diary/${entry.id}`}>{entry.title}</Link>
+        <h3 className="text-base sm:text-lg font-bold text-(color:--foreground) group-hover:text-(color:--accent) transition-colors line-clamp-2">
+          {entry.title}
         </h3>
 
         {/* Summary */}
-        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-4">
+        <p className="mt-2 text-xs sm:text-sm text-(color:--secondary) leading-relaxed line-clamp-3">
           {entry.summary}
         </p>
+
+        {/* Deliverables snippet */}
+        {entry.deliverables && entry.deliverables.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-(--border) space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-(color:--muted) block">
+              Key Focus
+            </span>
+            <p className="text-xs text-(color:--secondary) line-clamp-1 italic">
+              &quot;{entry.deliverables[0]}&quot;
+            </p>
+          </div>
+        )}
       </div>
 
-      <div>
-        {/* Tags */}
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          {entry.tags.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${
-                isDark
-                  ? "bg-[#1B2920] text-zinc-300"
-                  : "bg-zinc-100 text-zinc-600"
-              }`}
-            >
-              #{tag}
-            </span>
-          ))}
-          {entry.tags.length > 3 && (
-            <span className="text-[10px] text-zinc-400 self-center">
-              +{entry.tags.length - 3}
-            </span>
-          )}
-        </div>
-
-        {/* Card footer */}
-        <div className="pt-3 border-t border-zinc-100 dark:border-[#27332C] flex items-center justify-between text-xs">
-          <span className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1 text-[11px]">
-            <Calendar className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-            {formatDiaryDate(entry.id).split(",")[0]}
-          </span>
-
-          <Link
-            to={`/diary/${entry.id}`}
-            className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 group-hover:gap-1.5 transition-all text-xs"
-          >
-            Read entry <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+      {/* Footer link */}
+      <div className="mt-5 pt-3 border-t border-(--border) flex items-center justify-between">
+        <span className="text-[11px] text-(color:--muted)">
+          Week {entry.week}
+        </span>
+        <Link
+          to={`/diary/${entry.date}`}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-(color:--accent) group-hover:underline"
+        >
+          Read Diary <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </Link>
       </div>
     </article>
   );

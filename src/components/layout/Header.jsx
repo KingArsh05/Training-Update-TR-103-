@@ -1,109 +1,118 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { useTheme } from "../../context/ThemeContext";
-import { Sun, Moon, Menu, X, BookOpen, Layers, User, Calendar, Home } from "lucide-react";
+import BrandLogo from "../SVGs/BrandLogo";
+import ThemeSwitcher from "../ui/ThemeSwitcher";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 
 export default function Header() {
-  const { isDark, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
+  // Clean navigation links per specifications
   const navLinks = [
-    { to: "/", label: "Home", icon: Home },
-    { to: "/diary", label: "Diary Archive", icon: BookOpen },
-    { to: "/journey", label: "Weekly Journey", icon: Calendar },
-    { to: "/contributions", label: "Contributions", icon: Layers },
-    { to: "/about", label: "About", icon: User },
+    { to: "/", label: "Home", exact: true },
+    { to: "/diary", label: "Journal", matchPrefix: true },
+    { to: "/journey", label: "Journey" },
+    { to: "/contributions", label: "Work" },
+    { to: "/about", label: "About" },
   ];
 
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-md transition-colors duration-200 border-b bg-[#FAFAF7]/90 border-zinc-200 dark:bg-[#090D0B]/90 dark:border-[#27332C]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm bg-emerald-800 text-white dark:bg-emerald-500 dark:text-zinc-950 shadow-sm transition-transform group-hover:scale-105">
-            A
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-              arsh.dev
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
-                TR-103
-              </span>
-            </span>
-            <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-              StayChat AI · 2026
-            </span>
-          </div>
-        </Link>
+    <header className="sticky top-0 z-40 backdrop-blur-xl bg-(--canvas)/85 border-b border-(--border) transition-colors duration-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between">
+        {/* Left Region: Logo + Wordmark */}
+        <div className="flex items-center min-w-[180px]">
+          <Link
+            to="/"
+            className="group flex items-center gap-2.5 py-1 px-1 -ml-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--focus)"
+            aria-label="arsh.dev home"
+          >
+            <div className="transition-transform duration-200 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none">
+              <BrandLogo className="w-8 h-8" />
+            </div>
+            <div className="flex items-baseline font-bold text-[19px] tracking-tight leading-none">
+              <span className="text-(color:--foreground)">arsh</span>
+              <span className="text-(color:--accent)">.dev</span>
+            </div>
+          </Link>
+        </div>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1">
+        {/* Centre Region: Desktop Navigation */}
+        <nav
+          className="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-xl border border-(--border) bg-(--surface)"
+          aria-label="Main Navigation"
+        >
           {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = location.pathname === link.to;
+            // Determine active status: Journal remains active on /diary and /diary/:date
+            const isJournal = link.to === "/diary";
+            const isActive = isJournal
+              ? location.pathname.startsWith("/diary")
+              : location.pathname === link.to;
+
             return (
               <NavLink
                 key={link.to}
                 to={link.to}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+                aria-current={isActive ? "page" : undefined}
+                className={`relative px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus) ${
                   isActive
-                    ? "bg-emerald-800 text-white dark:bg-emerald-500 dark:text-zinc-950 font-semibold shadow-xs"
-                    : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-[#111815]"
+                    ? "text-(color:--foreground) bg-(--accent-surface) font-semibold"
+                    : "text-(color:--secondary) hover:text-(color:--foreground) hover:bg-(--surface-hover)"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
                 {link.label}
+                {isActive && (
+                  <span className="absolute bottom-0.5 left-3.5 right-3.5 h-[2px] rounded-full bg-(--accent)" />
+                )}
               </NavLink>
             );
           })}
         </nav>
 
-        {/* Theme & Actions */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="p-2 rounded-xl border transition-all cursor-pointer bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-[#111815] dark:border-[#27332C] dark:text-zinc-300 dark:hover:bg-[#1a2420]"
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}
-          </button>
+        {/* Right Region: Theme Switcher & Mobile Menu Trigger */}
+        <div className="flex items-center justify-end gap-2.5 min-w-[180px]">
+          <ThemeSwitcher />
 
-          {/* Mobile menu button */}
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl border transition-all bg-white border-zinc-200 text-zinc-700 dark:bg-[#111815] dark:border-[#27332C] dark:text-zinc-300"
-            aria-label="Open navigation menu"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            className="md:hidden w-10 h-10 rounded-lg border border-(--border) bg-(--surface) text-(color:--secondary) hover:text-(color:--foreground) hover:bg-(--surface-hover) flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus)"
           >
-            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile Navigation Drawer/Panel */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b px-4 py-3 space-y-1 bg-[#FAFAF7] border-zinc-200 dark:bg-[#090D0B] dark:border-[#27332C]">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = location.pathname === link.to;
-            return (
-              <Link
-                key={link.to}
-                to={link.to}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-emerald-800 text-white dark:bg-emerald-500 dark:text-zinc-950 font-semibold"
-                    : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#111815]"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {link.label}
-              </Link>
-            );
-          })}
+        <div className="md:hidden border-b border-(--border) bg-(--surface) px-4 py-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
+          <nav className="space-y-1" aria-label="Mobile Navigation">
+            {navLinks.map((link) => {
+              const isJournal = link.to === "/diary";
+              const isActive = isJournal
+                ? location.pathname.startsWith("/diary")
+                : location.pathname === link.to;
+
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-(--accent-surface) text-(color:--accent) font-semibold"
+                      : "text-(color:--secondary) hover:text-(color:--foreground) hover:bg-(--surface-hover)"
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  <ArrowUpRight className={`w-4 h-4 ${isActive ? "text-(color:--accent)" : "opacity-40"}`} />
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       )}
     </header>
