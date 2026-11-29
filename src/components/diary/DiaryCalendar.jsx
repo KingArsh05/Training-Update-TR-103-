@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { buildMonthCalendar } from "../../utils/calendarUtils";
+import { formatShortDate } from "../../utils/dateUtils";
 
 export default function DiaryCalendar({
   selectedDate,
@@ -148,7 +149,7 @@ export default function DiaryCalendar({
         <div className="mt-4 p-4 rounded-xl border border-(--border) bg-(--surface-secondary) transition-colors">
           <div className="flex items-center justify-between text-[11px] font-mono text-(color:--accent) mb-1">
             <span>
-              {selectedEntry.id} · DAY {selectedEntry.dayNum}
+              {selectedEntry.date || selectedEntry.id} · DAY {selectedEntry.dayNum}
             </span>
             <span className="uppercase px-1.5 py-0.5 rounded text-[10px] bg-(--accent-surface) text-(color:--accent) font-semibold">
               {selectedEntry.category}
@@ -165,13 +166,14 @@ export default function DiaryCalendar({
 
           <div className="mt-3 pt-2 border-t border-(--border) flex items-center justify-between">
             <span className="text-[11px] text-(color:--muted)">
-              {selectedEntry.date}
+              {formatShortDate(selectedEntry.date || selectedEntry.id)}
             </span>
             <Link
-              to={`/diary/${selectedDate}`}
+              to={`/diary/${selectedEntry.date || selectedEntry.id}`}
               className="inline-flex items-center gap-1 text-xs font-semibold text-(color:--accent) hover:underline"
             >
-              Open Entry <ArrowUpRight className="w-3.5 h-3.5" />
+              <span>Open Entry</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>

@@ -1,8 +1,9 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import { themeTokens } from "./theme/themeTokens";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
+import ErrorBoundary from "./components/common/ErrorBoundary";
 
 // Pages
 import HomePage from "./pages/HomePage";
@@ -15,6 +16,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 
 function AppContent() {
   const { resolvedTheme } = useTheme();
+  const location = useLocation();
 
   return (
     <div
@@ -37,15 +39,17 @@ function AppContent() {
     >
       <Header />
       <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/diary" element={<DiaryArchivePage />} />
-          <Route path="/diary/:date" element={<DiaryEntryPage />} />
-          <Route path="/journey" element={<JourneyPage />} />
-          <Route path="/contributions" element={<ContributionsPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <ErrorBoundary key={location.pathname}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/diary" element={<DiaryArchivePage />} />
+            <Route path="/diary/:date" element={<DiaryEntryPage />} />
+            <Route path="/journey" element={<JourneyPage />} />
+            <Route path="/contributions" element={<ContributionsPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
       <Footer />
     </div>

@@ -3,6 +3,7 @@ import { diaryEntries, diaryByDate } from "../data/diary";
 import DiaryCard from "../components/diary/DiaryCard";
 import DiaryCalendar from "../components/diary/DiaryCalendar";
 import { Search, Calendar as CalendarIcon, X } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function DiaryArchivePage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -51,6 +52,8 @@ export default function DiaryArchivePage() {
       return true;
     });
   }, [searchQuery, selectedWeek, selectedCategory]);
+
+  const activeCalendarEntry = diaryByDate.get(calendarSelectedDate);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 space-y-8">
@@ -113,30 +116,30 @@ export default function DiaryArchivePage() {
           <div className="lg:col-span-4 space-y-4">
             <div className="p-6 rounded-2xl border border-(--border) bg-(--surface) text-(color:--foreground)">
               <span className="text-[11px] font-bold uppercase tracking-wider text-(color:--accent) block mb-1">
-                Day {diaryByDate.get(calendarSelectedDate)?.dayNum} Detailed View
+                Day {activeCalendarEntry?.dayNum} Detailed View
               </span>
               <h3 className="text-base font-bold text-(color:--foreground) line-clamp-2 mb-2">
-                {diaryByDate.get(calendarSelectedDate)?.title}
+                {activeCalendarEntry?.title}
               </h3>
               <p className="text-xs text-(color:--secondary) line-clamp-4 leading-relaxed mb-4">
-                {diaryByDate.get(calendarSelectedDate)?.summary}
+                {activeCalendarEntry?.summary}
               </p>
 
               <div className="p-3 rounded-xl border border-(--border) bg-(--surface-secondary) text-xs space-y-1 mb-4">
                 <div className="font-semibold text-(color:--foreground)">
-                  Category: {diaryByDate.get(calendarSelectedDate)?.category}
+                  Category: {activeCalendarEntry?.category}
                 </div>
                 <p className="text-(color:--secondary)">
-                  Week {diaryByDate.get(calendarSelectedDate)?.week} · {diaryByDate.get(calendarSelectedDate)?.date}
+                  Week {activeCalendarEntry?.week} · {activeCalendarEntry?.date || activeCalendarEntry?.id}
                 </p>
               </div>
 
-              <a
-                href={`/diary/${calendarSelectedDate}`}
+              <Link
+                to={`/diary/${activeCalendarEntry?.date || activeCalendarEntry?.id || calendarSelectedDate}`}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs bg-(--accent) text-(color:--accent-foreground) shadow-sm hover:bg-(--accent-hover) transition-all cursor-pointer"
               >
-                Go to Day {diaryByDate.get(calendarSelectedDate)?.dayNum} Full Entry &rarr;
-              </a>
+                Go to Day {activeCalendarEntry?.dayNum} Full Entry &rarr;
+              </Link>
             </div>
           </div>
         </div>
@@ -241,7 +244,7 @@ export default function DiaryArchivePage() {
           {filteredEntries.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredEntries.map((entry) => (
-                <DiaryCard key={entry.id} entry={entry} />
+                <DiaryCard key={entry.date || entry.id} entry={entry} />
               ))}
             </div>
           ) : (

@@ -5,8 +5,19 @@ export function isWithinInternship(date) {
   return date >= INTERNSHIP_START && date <= INTERNSHIP_END;
 }
 
+export function isValidDiaryDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    Number.isFinite(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
+}
+
 export function formatDiaryDate(dateStr) {
-  if (!dateStr) return "";
+  if (!dateStr || !isValidDiaryDate(dateStr)) return "";
   try {
     const d = new Date(`${dateStr}T00:00:00Z`);
     return new Intl.DateTimeFormat("en-IN", {
@@ -22,12 +33,13 @@ export function formatDiaryDate(dateStr) {
 }
 
 export function formatShortDate(dateStr) {
-  if (!dateStr) return "";
+  if (!dateStr || !isValidDiaryDate(dateStr)) return "";
   try {
     const d = new Date(`${dateStr}T00:00:00Z`);
     return new Intl.DateTimeFormat("en-IN", {
       day: "numeric",
       month: "short",
+      year: "numeric",
       timeZone: "UTC",
     }).format(d);
   } catch {

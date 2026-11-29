@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
-import { formatDiaryDate } from "../../utils/dateUtils";
+import { formatShortDate } from "../../utils/dateUtils";
 import { ArrowUpRight, Calendar } from "lucide-react";
 
 export default function DiaryCard({ entry }) {
   if (!entry) return null;
+
+  const entryDate = entry.date || entry.id;
 
   return (
     <article className="group relative rounded-2xl border border-(--border) bg-(--surface) p-5 sm:p-6 transition-all duration-200 hover:border-(--border-strong) hover:bg-(--surface-hover) flex flex-col justify-between">
@@ -14,10 +16,12 @@ export default function DiaryCard({ entry }) {
             <span className="font-mono text-[11px] font-semibold text-(color:--accent)">
               Day {entry.dayNum}
             </span>
-            <span className="text-(color:--muted)">·</span>
-            <span className="text-[11px] font-medium text-(color:--secondary) flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-(color:--muted)" />
-              {formatDiaryDate(entry.date)}
+            <span className="text-(color:--muted)" aria-hidden="true">·</span>
+            <span className="text-[11px] font-medium text-(color:--secondary) flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-(color:--muted)" aria-hidden="true" />
+              <time dateTime={entryDate}>
+                {formatShortDate(entryDate)}
+              </time>
             </span>
           </div>
 
@@ -36,14 +40,14 @@ export default function DiaryCard({ entry }) {
           {entry.summary}
         </p>
 
-        {/* Deliverables snippet */}
-        {entry.deliverables && entry.deliverables.length > 0 && (
+        {/* Takeaway / Key Focus snippet */}
+        {(entry.takeaway || (entry.sod && entry.sod.length > 0)) && (
           <div className="mt-3 pt-3 border-t border-(--border) space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-(color:--muted) block">
               Key Focus
             </span>
             <p className="text-xs text-(color:--secondary) line-clamp-1 italic">
-              &quot;{entry.deliverables[0]}&quot;
+              &quot;{entry.takeaway || entry.sod[0]}&quot;
             </p>
           </div>
         )}
@@ -55,10 +59,11 @@ export default function DiaryCard({ entry }) {
           Week {entry.week}
         </span>
         <Link
-          to={`/diary/${entry.date}`}
+          to={`/diary/${entryDate}`}
           className="inline-flex items-center gap-1 text-xs font-semibold text-(color:--accent) group-hover:underline"
         >
-          Read Diary <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <span>Read Diary</span>
+          <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </div>
     </article>
